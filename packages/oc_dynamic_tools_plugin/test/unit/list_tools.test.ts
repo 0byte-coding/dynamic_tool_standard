@@ -1,7 +1,12 @@
-import { describe, expect, it, beforeEach } from "bun:test"
+import { beforeEach, describe, expect, it } from "bun:test"
+import type { ToolResult } from "@opencode-ai/plugin"
 import { create_list_tools } from "../../src/list_tools"
 import { ToolRegistry } from "../../src/registry"
 import type { DynamicToolDefinition } from "../../src/types"
+
+function toStr(result: ToolResult): string {
+  return typeof result === "string" ? result : result.output
+}
 
 function make_tool(overrides: Partial<DynamicToolDefinition> = {}): DynamicToolDefinition {
   return {
@@ -30,7 +35,7 @@ describe("list-tools meta-tool", () => {
     const list_tools = create_list_tools(registry)
     const output = await list_tools.execute({ tool: undefined, tags: undefined }, FAKE_CTX)
 
-    const parsed = JSON.parse(output)
+    const parsed = JSON.parse(toStr(output))
     expect(Array.isArray(parsed)).toBe(true)
     expect(parsed).toHaveLength(2)
     expect(parsed[0]).toHaveProperty("name")
@@ -42,7 +47,7 @@ describe("list-tools meta-tool", () => {
     const list_tools = create_list_tools(registry)
     const output = await list_tools.execute({ tool: "tool-alpha", tags: undefined }, FAKE_CTX)
 
-    const parsed = JSON.parse(output)
+    const parsed = JSON.parse(toStr(output))
     expect(Array.isArray(parsed)).toBe(true)
     expect(parsed).toHaveLength(1)
     expect(parsed[0]?.name).toBe("tool-alpha")
@@ -53,7 +58,7 @@ describe("list-tools meta-tool", () => {
     const list_tools = create_list_tools(registry)
     const output = await list_tools.execute({ tool: ["tool-alpha", "tool-beta"], tags: undefined }, FAKE_CTX)
 
-    const parsed = JSON.parse(output)
+    const parsed = JSON.parse(toStr(output))
     expect(parsed).toHaveLength(2)
     for (const item of parsed) {
       expect(item).toHaveProperty("instructions")
@@ -68,7 +73,7 @@ describe("list-tools meta-tool", () => {
     const list_tools = create_list_tools(dyn_registry)
     const output = await list_tools.execute({ tool: undefined, tags: ["git"] }, FAKE_CTX)
 
-    const parsed = JSON.parse(output)
+    const parsed = JSON.parse(toStr(output))
     expect(parsed).toHaveLength(1)
     expect(parsed[0]?.name).toBe("git-tool")
   })

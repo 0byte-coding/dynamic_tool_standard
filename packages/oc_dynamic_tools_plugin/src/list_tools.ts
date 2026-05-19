@@ -13,15 +13,8 @@ export function create_list_tools(registry: ToolRegistry) {
       tool: tool.schema
         .union([tool.schema.string(), tool.schema.array(tool.schema.string())])
         .optional()
-        .describe(
-          "Tool name or array of tool names to get detailed info for. Omit to list all available tools."
-        ),
-      tags: tool.schema
-        .array(tool.schema.string())
-        .optional()
-        .describe(
-          "Semantic tags to filter tools by relevance (e.g. [\"git\", \"code\"]). Only applies when not requesting a specific tool."
-        )
+        .describe("Tool name or array of tool names to get detailed info for. Omit to list all available tools."),
+      tags: tool.schema.array(tool.schema.string()).optional().describe('Semantic tags to filter tools by relevance (e.g. ["git", "code"]). Only applies when not requesting a specific tool.')
     },
     async execute(args) {
       const result = registry.list(args.tags, args.tool)

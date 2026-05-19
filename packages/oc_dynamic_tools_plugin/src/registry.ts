@@ -42,10 +42,7 @@ export class ToolRegistry {
    * @param tags - optional semantic tags to filter by (only used in dynamic mode)
    * @param specificTool - if provided, return detailed info for that tool (or multiple)
    */
-  list(
-    tags?: string[],
-    specificTool?: string | string[]
-  ): Array<MinimalToolInfo | DetailedToolInfo> {
+  list(tags?: string[], specificTool?: string | string[]): Array<MinimalToolInfo | DetailedToolInfo> {
     // If specific tools requested, return detailed info for each of them
     if (specificTool !== undefined) {
       const names = Array.isArray(specificTool) ? specificTool : [specificTool]

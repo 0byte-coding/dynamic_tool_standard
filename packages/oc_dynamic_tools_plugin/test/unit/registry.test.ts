@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "bun:test"
+import { beforeEach, describe, expect, it } from "bun:test"
 import { ToolRegistry } from "../../src/registry"
 import type { DynamicToolDefinition } from "../../src/types"
 
@@ -13,7 +13,7 @@ function make_tool(overrides: Partial<DynamicToolDefinition> = {}): DynamicToolD
     instructions: "Use this tool to test things.",
     tags: ["testing"],
     parameters: [{ name: "input", type: "string", description: "Input value", required: true }],
-    execute: async (args) => `result: ${args["input"]}`,
+    execute: async (args: Record<string, unknown>) => `result: ${args.input}`,
     ...overrides
   }
 }
@@ -242,7 +242,7 @@ describe("ToolRegistry — call", () => {
     registry.register(
       make_tool({
         name: "echo",
-        execute: async (args) => `echo: ${args["input"]}`
+        execute: async (args: Record<string, unknown>) => `echo: ${args.input}`
       })
     )
 

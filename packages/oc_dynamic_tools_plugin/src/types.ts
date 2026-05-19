@@ -10,7 +10,7 @@ export const ToolParameterSchema = z.object({
   description: z.string(),
   required: z.boolean().optional(),
   items: z.any().optional(),
-  properties: z.record(z.any()).optional()
+  properties: z.record(z.string(), z.any()).optional()
 })
 
 export type ToolParameter = z.infer<typeof ToolParameterSchema>
@@ -21,9 +21,7 @@ export type ToolParameter = z.infer<typeof ToolParameterSchema>
 
 export const DynamicToolDefinitionSchema = z.object({
   /** Slug format: lowercase, hyphens, numbers only */
-  name: z
-    .string()
-    .regex(/^[a-z0-9-]+$/, "Tool name must be lowercase, hyphens and numbers only"),
+  name: z.string().regex(/^[a-z0-9-]+$/, "Tool name must be lowercase, hyphens and numbers only"),
   /** Short one-liner — used in minimal list output so the agent can decide relevance */
   description: z.string(),
   /** Full usage instructions — only loaded on demand */
@@ -33,10 +31,7 @@ export const DynamicToolDefinitionSchema = z.object({
   /** Parameters this tool accepts */
   parameters: z.array(ToolParameterSchema).optional(),
   /** The actual function to execute when this tool is called */
-  execute: z
-    .function()
-    .args(z.record(z.unknown()))
-    .returns(z.promise(z.string()))
+  execute: z.custom<(args: Record<string, unknown>) => Promise<string>>()
 })
 
 export type DynamicToolDefinition = z.infer<typeof DynamicToolDefinitionSchema>

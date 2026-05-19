@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { example_tools } from "../../src/example_tools"
-import { ToolRegistry } from "../../src/registry"
 import { createDynamicToolsPlugin } from "../../src/index"
+import { ToolRegistry } from "../../src/registry"
 
 // ---------------------------------------------------------------------------
 // Structural integrity
@@ -116,29 +116,35 @@ describe("example_tools — tag filtering", () => {
 // Individual tool execute behaviour
 // ---------------------------------------------------------------------------
 
+function getTool(name: string) {
+  const t = example_tools.find((tool) => tool.name === name)
+  if (!t) throw new Error(`Tool "${name}" not found in example_tools`)
+  return t
+}
+
 describe("example_tools — execute", () => {
   it("git-create-pr returns a confirmation string", async () => {
-    const t = example_tools.find((t) => t.name === "git-create-pr")!
+    const t = getTool("git-create-pr")
     const result = await t.execute({ title: "My PR", body: "desc", base: "main" })
     expect(result).toContain("My PR")
     expect(result).toContain("main")
   })
 
   it("git-create-pr marks draft when draft=true", async () => {
-    const t = example_tools.find((t) => t.name === "git-create-pr")!
+    const t = getTool("git-create-pr")
     const result = await t.execute({ title: "Draft PR", body: "desc", base: "main", draft: true })
     expect(result).toContain("draft")
   })
 
   it("git-review-pr includes event and PR number", async () => {
-    const t = example_tools.find((t) => t.name === "git-review-pr")!
+    const t = getTool("git-review-pr")
     const result = await t.execute({ pr_number: 42, event: "APPROVE", body: "LGTM" })
     expect(result).toContain("42")
     expect(result).toContain("APPROVE")
   })
 
   it("git-review-pr reports inline comment count", async () => {
-    const t = example_tools.find((t) => t.name === "git-review-pr")!
+    const t = getTool("git-review-pr")
     const result = await t.execute({
       pr_number: 7,
       event: "REQUEST_CHANGES",
@@ -149,39 +155,39 @@ describe("example_tools — execute", () => {
   })
 
   it("send-discord-message includes message content", async () => {
-    const t = example_tools.find((t) => t.name === "send-discord-message")!
+    const t = getTool("send-discord-message")
     const result = await t.execute({ content: "hello world" })
     expect(result).toContain("hello world")
   })
 
   it("send-discord-message truncates long messages in confirmation", async () => {
-    const t = example_tools.find((t) => t.name === "send-discord-message")!
+    const t = getTool("send-discord-message")
     const long = "a".repeat(100)
     const result = await t.execute({ content: long })
     expect(result).toContain("…")
   })
 
   it("send-email includes recipient and subject", async () => {
-    const t = example_tools.find((t) => t.name === "send-email")!
+    const t = getTool("send-email")
     const result = await t.execute({ to: "alice@example.com", subject: "Hello", body: "Hi" })
     expect(result).toContain("alice@example.com")
     expect(result).toContain("Hello")
   })
 
   it("check-emails uses default limit of 10", async () => {
-    const t = example_tools.find((t) => t.name === "check-emails")!
+    const t = getTool("check-emails")
     const result = await t.execute({})
     expect(result).toContain("10")
   })
 
   it("check-emails uses provided limit", async () => {
-    const t = example_tools.find((t) => t.name === "check-emails")!
+    const t = getTool("check-emails")
     const result = await t.execute({ limit: 3 })
     expect(result).toContain("3")
   })
 
   it("web-search returns JSON array of results", async () => {
-    const t = example_tools.find((t) => t.name === "web-search")!
+    const t = getTool("web-search")
     const result = await t.execute({ query: "bun runtime" })
     const parsed = JSON.parse(result)
     expect(Array.isArray(parsed)).toBe(true)
@@ -189,13 +195,13 @@ describe("example_tools — execute", () => {
   })
 
   it("web-search respects limit param", async () => {
-    const t = example_tools.find((t) => t.name === "web-search")!
+    const t = getTool("web-search")
     const result = await t.execute({ query: "test", limit: 3 })
     expect(JSON.parse(result)).toHaveLength(3)
   })
 
   it("check-news returns JSON array", async () => {
-    const t = example_tools.find((t) => t.name === "check-news")!
+    const t = getTool("check-news")
     const result = await t.execute({ topic: "AI" })
     const parsed = JSON.parse(result)
     expect(Array.isArray(parsed)).toBe(true)
@@ -204,7 +210,7 @@ describe("example_tools — execute", () => {
   })
 
   it("convert-json-to-csv produces correct CSV output", async () => {
-    const t = example_tools.find((t) => t.name === "convert-json-to-csv")!
+    const t = getTool("convert-json-to-csv")
     const result = await t.execute({
       data: [
         { name: "Alice", age: 30 },
@@ -218,7 +224,7 @@ describe("example_tools — execute", () => {
   })
 
   it("convert-json-to-csv respects custom delimiter", async () => {
-    const t = example_tools.find((t) => t.name === "convert-json-to-csv")!
+    const t = getTool("convert-json-to-csv")
     const result = await t.execute({
       data: [{ a: "1", b: "2" }],
       delimiter: ";"
@@ -228,7 +234,7 @@ describe("example_tools — execute", () => {
   })
 
   it("convert-json-to-csv can omit header", async () => {
-    const t = example_tools.find((t) => t.name === "convert-json-to-csv")!
+    const t = getTool("convert-json-to-csv")
     const result = await t.execute({
       data: [{ x: "foo", y: "bar" }],
       include_header: false
@@ -238,19 +244,19 @@ describe("example_tools — execute", () => {
   })
 
   it("convert-json-to-csv returns empty string for empty array", async () => {
-    const t = example_tools.find((t) => t.name === "convert-json-to-csv")!
+    const t = getTool("convert-json-to-csv")
     const result = await t.execute({ data: [] })
     expect(result).toBe("")
   })
 
   it("generate-uuid returns a single UUID string by default", async () => {
-    const t = example_tools.find((t) => t.name === "generate-uuid")!
+    const t = getTool("generate-uuid")
     const result = await t.execute({})
     expect(result).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
   })
 
   it("generate-uuid returns a JSON array for count>1", async () => {
-    const t = example_tools.find((t) => t.name === "generate-uuid")!
+    const t = getTool("generate-uuid")
     const result = await t.execute({ count: 3 })
     const parsed = JSON.parse(result)
     expect(Array.isArray(parsed)).toBe(true)
@@ -258,39 +264,39 @@ describe("example_tools — execute", () => {
   })
 
   it("generate-uuid caps at 100", async () => {
-    const t = example_tools.find((t) => t.name === "generate-uuid")!
+    const t = getTool("generate-uuid")
     const result = await t.execute({ count: 999 })
     const parsed = JSON.parse(result)
     expect(parsed).toHaveLength(100)
   })
 
   it("format-date returns ISO string by default", async () => {
-    const t = example_tools.find((t) => t.name === "format-date")!
+    const t = getTool("format-date")
     const result = await t.execute({ input: "2024-06-15T00:00:00.000Z" })
     expect(result).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   })
 
   it("format-date returns date-only for format=date", async () => {
-    const t = example_tools.find((t) => t.name === "format-date")!
+    const t = getTool("format-date")
     const result = await t.execute({ input: "2024-06-15T00:00:00.000Z", format: "date" })
     expect(result).toBe("2024-06-15")
   })
 
   it("format-date returns unix timestamp for format=unix", async () => {
-    const t = example_tools.find((t) => t.name === "format-date")!
+    const t = getTool("format-date")
     const result = await t.execute({ input: "2024-01-01T00:00:00.000Z", format: "unix" })
     expect(result).toBe("1704067200")
   })
 
   it("format-date returns relative string for format=relative", async () => {
-    const t = example_tools.find((t) => t.name === "format-date")!
+    const t = getTool("format-date")
     // a date far in the past should return "X days ago"
     const result = await t.execute({ input: "2000-01-01T00:00:00.000Z", format: "relative" })
     expect(result).toContain("ago")
   })
 
   it("format-date returns error for unparseable input", async () => {
-    const t = example_tools.find((t) => t.name === "format-date")!
+    const t = getTool("format-date")
     const result = await t.execute({ input: "not-a-date" })
     expect(result).toContain("Error")
   })

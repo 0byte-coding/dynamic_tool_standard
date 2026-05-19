@@ -1,8 +1,7 @@
 import { tool } from "@opencode-ai/plugin"
 import type { ToolRegistry } from "./registry"
 
-const DESCRIPTION =
-  "Call a dynamic tool by name with its required parameters. Use list-tools first to discover what tools are available and their required parameters."
+const DESCRIPTION = "Call a dynamic tool by name with its required parameters. Use list-tools first to discover what tools are available and their required parameters."
 
 /**
  * Factory that creates the call-tool meta-tool backed by the given registry.
@@ -12,12 +11,9 @@ export function create_call_tool(registry: ToolRegistry) {
     description: DESCRIPTION,
     args: {
       tool: tool.schema.string().describe("The name of the tool to call"),
-      args: tool.schema
-        .record(tool.schema.unknown())
-        .optional()
-        .describe("Arguments to pass to the tool as a key-value object")
+      args: tool.schema.record(tool.schema.string(), tool.schema.unknown()).optional().describe("Arguments to pass to the tool as a key-value object")
     },
-    async execute(input) {
+    async execute(input, _context) {
       const tool_name = input.tool
       const tool_args = input.args ?? {}
 

@@ -5,9 +5,9 @@ import { create_list_tools } from "./list_tools"
 import { ToolRegistry } from "./registry"
 import type { RegistryConfig } from "./types"
 
-export type { DynamicToolDefinition, RegistryConfig, ToolConfig, ListMode, ToolDisplayMode, MinimalToolInfo, DetailedToolInfo } from "./types"
-export { ToolRegistry } from "./registry"
 export { example_tools } from "./example_tools"
+export { ToolRegistry } from "./registry"
+export type { DetailedToolInfo, DynamicToolDefinition, ListMode, MinimalToolInfo, RegistryConfig, ToolConfig, ToolDisplayMode } from "./types"
 
 /**
  * Create the DynamicToolsPlugin with the given registry config.

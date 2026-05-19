@@ -32,7 +32,7 @@ Always verify the title and body before calling — they are posted verbatim.`,
       { name: "draft", type: "boolean", description: "Open as draft PR", required: false }
     ],
     execute: async (args) => {
-      return `[example] PR created: "${args["title"]}" → ${args["base"]}${args["draft"] ? " (draft)" : ""}`
+      return `[example] PR created: "${args.title}" → ${args.base}${args.draft ? " (draft)" : ""}`
     }
   },
 
@@ -69,8 +69,8 @@ inline comments on specific files/lines.`,
       }
     ],
     execute: async (args) => {
-      const comments = Array.isArray(args["line_comments"]) ? args["line_comments"].length : 0
-      return `[example] Review submitted on PR #${args["pr_number"]} — event: ${args["event"]}, inline comments: ${comments}`
+      const comments = Array.isArray(args.line_comments) ? args.line_comments.length : 0
+      return `[example] Review submitted on PR #${args.pr_number} — event: ${args.event}, inline comments: ${comments}`
     }
   },
 
@@ -94,7 +94,7 @@ The username and avatar_url fields let you customise the bot appearance per-mess
       { name: "avatar_url", type: "string", description: "Override avatar URL for the bot", required: false }
     ],
     execute: async (args) => {
-      return `[example] Discord message sent: "${String(args["content"]).slice(0, 60)}${String(args["content"]).length > 60 ? "…" : ""}"`
+      return `[example] Discord message sent: "${String(args.content).slice(0, 60)}${String(args.content).length > 60 ? "…" : ""}"`
     }
   },
 
@@ -120,7 +120,7 @@ proper escaping when including user data.`,
       { name: "bcc", type: "string", description: "BCC recipient(s)", required: false }
     ],
     execute: async (args) => {
-      return `[example] Email sent to ${args["to"]} — subject: "${args["subject"]}"`
+      return `[example] Email sent to ${args.to} — subject: "${args.subject}"`
     }
   },
 
@@ -141,8 +141,8 @@ Set mark_read=true to mark fetched emails as read.`,
       { name: "mark_read", type: "boolean", description: "Mark fetched emails as read (default false)", required: false }
     ],
     execute: async (args) => {
-      const limit = (args["limit"] as number | undefined) ?? 10
-      return `[example] Fetched ${limit} unread emails from ${(args["folder"] as string | undefined) ?? "INBOX"}`
+      const limit = (args.limit as number | undefined) ?? 10
+      return `[example] Fetched ${limit} unread emails from ${(args.folder as string | undefined) ?? "INBOX"}`
     }
   },
 
@@ -168,9 +168,9 @@ Each result contains title, url and a short snippet.`,
       { name: "limit", type: "number", description: "Number of results to return (default 5)", required: false }
     ],
     execute: async (args) => {
-      const limit = (args["limit"] as number | undefined) ?? 5
+      const limit = (args.limit as number | undefined) ?? 5
       const results = Array.from({ length: limit }, (_, i) => ({
-        title: `Result ${i + 1} for: ${args["query"]}`,
+        title: `Result ${i + 1} for: ${args.query}`,
         url: `https://example.com/result-${i + 1}`,
         snippet: `This is a mock snippet for result ${i + 1}.`
       }))
@@ -198,9 +198,9 @@ Returns an array of { title, source, url, published_at }.`,
       { name: "limit", type: "number", description: "Number of headlines to return (default 5)", required: false }
     ],
     execute: async (args) => {
-      const limit = (args["limit"] as number | undefined) ?? 5
+      const limit = (args.limit as number | undefined) ?? 5
       const results = Array.from({ length: limit }, (_, i) => ({
-        title: `Headline ${i + 1} about ${args["topic"]}`,
+        title: `Headline ${i + 1} about ${args.topic}`,
         source: "Example News",
         url: `https://news.example.com/${i + 1}`,
         published_at: new Date().toISOString()
@@ -229,19 +229,21 @@ include_header controls whether the header row is included (default true).`,
       { name: "include_header", type: "boolean", description: "Include header row (default true)", required: false }
     ],
     execute: async (args) => {
-      const data = args["data"] as Record<string, unknown>[]
+      const data = args.data as Record<string, unknown>[]
       if (!Array.isArray(data) || data.length === 0) return ""
 
-      const delimiter = (args["delimiter"] as string | undefined) ?? ","
-      const include_header = (args["include_header"] as boolean | undefined) ?? true
+      const delimiter = (args.delimiter as string | undefined) ?? ","
+      const include_header = (args.include_header as boolean | undefined) ?? true
       const headers = Object.keys(data[0] ?? {})
-      const rows = data.map((row) => headers.map((h) => {
-        const val = row[h]
-        const str = typeof val === "object" ? JSON.stringify(val) : String(val ?? "")
-        return str.includes(delimiter) || str.includes('"') || str.includes("\n")
-          ? `"${str.replace(/"/g, '""')}"`
-          : str
-      }).join(delimiter))
+      const rows = data.map((row) =>
+        headers
+          .map((h) => {
+            const val = row[h]
+            const str = typeof val === "object" ? JSON.stringify(val) : String(val ?? "")
+            return str.includes(delimiter) || str.includes('"') || str.includes("\n") ? `"${str.replace(/"/g, '""')}"` : str
+          })
+          .join(delimiter)
+      )
 
       const lines = include_header ? [headers.join(delimiter), ...rows] : rows
       return lines.join("\n")
@@ -259,11 +261,9 @@ include_header controls whether the header row is included (default true).`,
 count controls how many UUIDs to generate (default 1, max 100).
 Returns a plain string for count=1, or a JSON array for count>1.`,
     tags: ["utility", "data"],
-    parameters: [
-      { name: "count", type: "number", description: "Number of UUIDs to generate (default 1)", required: false }
-    ],
+    parameters: [{ name: "count", type: "number", description: "Number of UUIDs to generate (default 1)", required: false }],
     execute: async (args) => {
-      const count = Math.min((args["count"] as number | undefined) ?? 1, 100)
+      const count = Math.min((args.count as number | undefined) ?? 1, 100)
       const uuids = Array.from({ length: count }, () => crypto.randomUUID())
       return count === 1 ? (uuids[0] ?? "") : JSON.stringify(uuids, null, 2)
     }
@@ -292,8 +292,8 @@ timezone accepts any IANA timezone string (e.g. "America/New_York"). Defaults to
       { name: "timezone", type: "string", description: "IANA timezone (default UTC)", required: false }
     ],
     execute: async (args) => {
-      const input = args["input"] as string
-      const format = (args["format"] as string | undefined) ?? "iso"
+      const input = args.input as string
+      const format = (args.format as string | undefined) ?? "iso"
       const date = Number.isNaN(Number(input)) ? new Date(input) : new Date(Number(input) * 1000)
 
       if (Number.isNaN(date.getTime())) {
@@ -301,9 +301,12 @@ timezone accepts any IANA timezone string (e.g. "America/New_York"). Defaults to
       }
 
       switch (format) {
-        case "date": return date.toISOString().split("T")[0] ?? ""
-        case "time": return date.toISOString().split("T")[1]?.replace("Z", "") ?? ""
-        case "unix": return String(Math.floor(date.getTime() / 1000))
+        case "date":
+          return date.toISOString().split("T")[0] ?? ""
+        case "time":
+          return date.toISOString().split("T")[1]?.replace("Z", "") ?? ""
+        case "unix":
+          return String(Math.floor(date.getTime() / 1000))
         case "relative": {
           const diff = Date.now() - date.getTime()
           const abs = Math.abs(diff)
@@ -313,7 +316,8 @@ timezone accepts any IANA timezone string (e.g. "America/New_York"). Defaults to
           if (abs < 86_400_000) return `${Math.round(abs / 3_600_000)} hours ${suffix}`
           return `${Math.round(abs / 86_400_000)} days ${suffix}`
         }
-        default: return date.toISOString()
+        default:
+          return date.toISOString()
       }
     }
   }
