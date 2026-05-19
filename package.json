@@ -1,0 +1,29 @@
+{
+  "name": "dynamic_tool_standard",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "clean": "turbo run clean && rimraf node_modules .turbo build",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "check_fix": "turbo run check_fix",
+    "check_all": "turbo run check_all",
+    "typecheck": "turbo run typecheck",
+    "prepare": "husky",
+    "publish": "turbo run publish",
+    "version": "turbo run version"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.9",
+    "@types/bun": "^1.3.10",
+    "husky": "^9.1.7",
+    "rimraf": "^6.1.3",
+    "turbo": "^2.8.13",
+    "typescript": "5.9.2"
+  },
+  "packageManager": "bun@1.2.23",
+  "workspaces": [
+    "packages/*"
+  ]
+}

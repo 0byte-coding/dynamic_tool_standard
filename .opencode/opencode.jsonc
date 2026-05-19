@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".ai/rule/*.md"],
+  "permission": {
+    "*": "allow",
+    "question": "deny", // dont allow it to use the question tool
+    "edit": {
+      "*": "allow",
+    },
+    "read": {
+      "*": "allow",
+      // will not read/see CLAUDE.md files
+      "*CLAUDE.md": "deny",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      ".claude/*": "deny"
+    },
+    "write": {
+    },
+    "bash": {
+      "git*--no-verify*": "deny", // MUST NOT allow running a command that contains the word `git` and `--no-verify` in it
+      "git*--amend*": "deny", // MUST NOT allow running a command that contains the word `git` and `--amend` in it
+      "*bun test*": "deny" // MUST NOT run bun test directly, MUST use `bun run test`
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["build/**"],
+      "outputLogs": "errors-only"
+    },
+    "dev": {
+      "inputs": ["$TURBO_DEFAULT$", ".env"],
+      "persistent": true,
+      "cache": false,
+      "interactive": true,
+      "outputLogs": "errors-only"
+    },
+    "test": {
+      "cache": false,
+      "outputLogs": "errors-only"
+    },
+    "clean": {
+      "cache": false,
+      "outputLogs": "errors-only"
+    },
+    "typecheck": {"outputLogs": "errors-only"},
+    "check_fix": {"outputLogs": "errors-only"},
+    "check_all": {"outputLogs": "errors-only"},
+    "publish": {
+      "cache": false
+    },
+    "version": {
+      "cache": false
+    }
+  }
+}
