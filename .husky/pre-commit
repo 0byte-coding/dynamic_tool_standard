@@ -1,0 +1,6 @@
+#!/bin/sh
+
+bun run test && bun run check_all
+
+# git commit changes that happened (most likely because of formatter)
+git add -A
