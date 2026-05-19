@@ -16,8 +16,8 @@ Instead of exposing all tools directly to the LLM, the LLM is given a small fixe
 
 | Meta-tool | Purpose |
 |---|---|
-| `list-tools` | Discover available tools — returns minimal info by default, full details on request |
-| `call-tool` | Invoke any available tool with its required parameters |
+| `list_tools` | Discover available tools — returns minimal info by default, full details on request |
+| `call_tool` | Invoke any available tool with its required parameters |
 
 > **Important:** The actual `tools` array sent to the LLM is never modified at runtime. Changing it would break caching and is not realistically implementable. The meta-tool approach sidesteps this entirely — the LLM always has the same 2 tools, and everything else is resolved dynamically through them.
 
@@ -42,7 +42,7 @@ The key insight is that the `description` alone is enough for the agent to deter
 
 ### 1. Listing Tools
 
-Call `list-tools` to get a lightweight overview of all available tools:
+Call `list_tools` to get a lightweight overview of all available tools:
 
 ```json
 [
@@ -59,11 +59,11 @@ Call `list-tools` to get a lightweight overview of all available tools:
 ]
 ```
 
-`list-tools` accepts an optional `tags` parameter for semantic filtering — only tools relevant to a given topic are returned (see [Dynamic Mode](#dynamic-mode) below).
+`list_tools` accepts an optional `tags` parameter for semantic filtering — only tools relevant to a given topic are returned (see [Dynamic Mode](#dynamic-mode) below).
 
 ### 2. Getting Tool Details
 
-Pass a `tool` name (or array of names) to `list-tools` to get full instructions and parameters for specific tools. This is useful when the short description isn't enough to know exactly how to use a tool, or before calling a tool that wasn't pre-configured as detailed.
+Pass a `tool` name (or array of names) to `list_tools` to get full instructions and parameters for specific tools. This is useful when the short description isn't enough to know exactly how to use a tool, or before calling a tool that wasn't pre-configured as detailed.
 
 ```json
 [
@@ -90,11 +90,11 @@ Pass a `tool` name (or array of names) to `list-tools` to get full instructions 
 ]
 ```
 
-Tools configured with `show: "detailed"` already include this information in the regular `list-tools` response, so no extra call is needed for those.
+Tools configured with `show: "detailed"` already include this information in the regular `list_tools` response, so no extra call is needed for those.
 
 ### 3. Calling a Tool
 
-Call `call-tool` with the target `tool` name and its required parameters. The system internally validates parameters against the tool's schema (e.g. via Zod) before execution.
+Call `call_tool` with the target `tool` name and its required parameters. The system internally validates parameters against the tool's schema (e.g. via Zod) before execution.
 
 ---
 
@@ -107,7 +107,7 @@ When operating with a large number of tools (e.g. 1000+), loading all definition
 | `all` | Always returns all available tools |
 | `dynamic` | Uses a lightweight semantic embedding model to return only tools relevant to the current context, filtered by the provided `tags` |
 
-Additionally, some tools can be configured to always return their full details (name, description, instructions, parameters) directly in the `list-tools` response, which is useful for frequently-used or always-relevant tools — no extra call needed.
+Additionally, some tools can be configured to always return their full details (name, description, instructions, parameters) directly in the `list_tools` response, which is useful for frequently-used or always-relevant tools — no extra call needed.
 
 ---
 
@@ -117,10 +117,10 @@ This proposal is philosophically similar to how skills are loaded dynamically, b
 
 | Aspect | `skill` tool (current) | Dynamic tools (proposed) |
 |---|---|---|
-| Discovery | All available skills are listed directly in the tool description — visible from the start of the session | Agent must call `list-tools` first to discover what is available |
+| Discovery | All available skills are listed directly in the tool description — visible from the start of the session | Agent must call `list_tools` first to discover what is available |
 | Mid-session changes | Not feasible — adding/removing skills requires resending the tools array, which is inefficient | Fully supported — tools can be added or removed mid-session with no impact on the LLM's tools array |
 | Granularity | All skill definitions are always shown; no fine-grained control | Full control — load only the tools and detail levels you need |
-| Parameter passing | Native tool call with structured parameters | Passed through `call-tool`; model should fetch tool details via `list-tools` first if the tool isn't already shown as detailed |
+| Parameter passing | Native tool call with structured parameters | Passed through `call_tool`; model should fetch tool details via `list_tools` first if the tool isn't already shown as detailed |
 
 ---
 
@@ -142,12 +142,12 @@ OPENCODE_EXPERIMENTAL_DYNAMIC_TOOLS=1
 {
   "$schema": "https://opencode.ai/config.json",
   "tools": {
-    "list-tools": {
+    "list_tools": {
       // "all" always returns every tool; "dynamic" uses semantic filtering
       "mode": "dynamic",
       "tools": {
         "bash": {
-          // Override per-tool detail level in list-tools responses.
+          // Override per-tool detail level in list_tools responses.
           // "detailed" returns name + description + instructions + parameters.
           // Default is "minimal" (name + description only).
           "show": "detailed"
@@ -160,4 +160,4 @@ OPENCODE_EXPERIMENTAL_DYNAMIC_TOOLS=1
 
 ### Plugin & Custom Tool Support
 
-Custom tools defined in Opencode config and in plugins will need a way to declare that they participate in the dynamic tools system, so they are registered and discoverable via `list-tools`.
+Custom tools defined in Opencode config and in plugins will need a way to declare that they participate in the dynamic tools system, so they are registered and discoverable via `list_tools`.

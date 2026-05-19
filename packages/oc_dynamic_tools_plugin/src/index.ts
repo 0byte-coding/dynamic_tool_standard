@@ -13,8 +13,8 @@ export type { DetailedToolInfo, DynamicToolDefinition, ListMode, MinimalToolInfo
  * Create the DynamicToolsPlugin with the given registry config.
  *
  * The plugin exposes two meta-tools to the LLM:
- *   - `list-tools`  — discover tools and fetch their detailed info on demand
- *   - `call-tool`   — invoke any registered tool by name
+ *   - `list_tools`  — discover tools and fetch their detailed info on demand
+ *   - `call_tool`   — invoke any registered tool by name
  *
  * The 10 bundled example tools are registered automatically so the plugin
  * works as a standalone proof-of-concept without any extra setup.
@@ -52,8 +52,8 @@ export function createDynamicToolsPlugin(
   const plugin: Plugin = async (_ctx) => {
     return {
       tool: {
-        "list-tools": create_list_tools(registry),
-        "call-tool": create_call_tool(registry)
+        list_tools: create_list_tools(registry),
+        call_tool: create_call_tool(registry)
       }
     }
   }

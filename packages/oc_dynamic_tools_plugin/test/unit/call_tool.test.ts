@@ -15,7 +15,7 @@ function make_tool(overrides: Partial<DynamicToolDefinition> = {}): DynamicToolD
 
 const FAKE_CTX: any = {}
 
-describe("call-tool meta-tool", () => {
+describe("call_tool meta-tool", () => {
   let registry: ToolRegistry
 
   beforeEach(() => {

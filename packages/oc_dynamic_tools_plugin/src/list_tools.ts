@@ -4,7 +4,7 @@ import type { ToolRegistry } from "./registry"
 const DESCRIPTION = "List tools available to be used, or get detailed info for specific tools. Pass a tool name (or array of names) to get full instructions and parameters for that tool."
 
 /**
- * Factory that creates the list-tools meta-tool backed by the given registry.
+ * Factory that creates the list_tools meta-tool backed by the given registry.
  */
 export function create_list_tools(registry: ToolRegistry) {
   return tool({

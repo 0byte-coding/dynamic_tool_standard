@@ -32,7 +32,7 @@ export class ToolRegistry {
   }
 
   // ---------------------------------------------------------------------------
-  // list-tools: return minimal or detailed info depending on config
+  // list_tools: return minimal or detailed info depending on config
   // ---------------------------------------------------------------------------
 
   /**
@@ -91,7 +91,7 @@ export class ToolRegistry {
   }
 
   // ---------------------------------------------------------------------------
-  // call-tool: execute a registered tool with validated params
+  // call_tool: execute a registered tool with validated params
   // ---------------------------------------------------------------------------
 
   async call(name: string, args: Record<string, unknown>): Promise<string> {

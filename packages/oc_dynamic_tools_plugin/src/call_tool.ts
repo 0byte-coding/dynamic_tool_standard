@@ -1,10 +1,10 @@
 import { tool } from "@opencode-ai/plugin"
 import type { ToolRegistry } from "./registry"
 
-const DESCRIPTION = "Call a dynamic tool by name with its required parameters. Use list-tools first to discover what tools are available and their required parameters."
+const DESCRIPTION = "Call a dynamic tool by name with its required parameters. Use list_tools first to discover what tools are available and their required parameters."
 
 /**
- * Factory that creates the call-tool meta-tool backed by the given registry.
+ * Factory that creates the call_tool meta-tool backed by the given registry.
  */
 export function create_call_tool(registry: ToolRegistry) {
   return tool({

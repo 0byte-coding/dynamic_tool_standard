@@ -60,7 +60,7 @@ export interface RegistryConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Output shapes returned by list-tools
+// Output shapes returned by list_tools
 // ---------------------------------------------------------------------------
 
 export interface MinimalToolInfo {

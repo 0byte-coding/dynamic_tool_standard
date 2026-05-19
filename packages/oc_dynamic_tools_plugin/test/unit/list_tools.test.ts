@@ -19,10 +19,10 @@ function make_tool(overrides: Partial<DynamicToolDefinition> = {}): DynamicToolD
   }
 }
 
-// Minimal stub context — list-tools doesn't use the context
+// Minimal stub context — list_tools doesn't use the context
 const FAKE_CTX: any = {}
 
-describe("list-tools meta-tool", () => {
+describe("list_tools meta-tool", () => {
   let registry: ToolRegistry
 
   beforeEach(() => {
