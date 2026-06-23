@@ -5,7 +5,7 @@
     "*": "allow",
     "question": "deny", // dont allow it to use the question tool
     "edit": {
-      "*": "allow",
+      "*": "allow"
     },
     "read": {
       "*": "allow",
@@ -15,8 +15,6 @@
       "*.env.*": "deny",
       "*.env.example": "allow",
       ".claude/*": "deny"
-    },
-    "write": {
     },
     "bash": {
       "git*--no-verify*": "deny", // MUST NOT allow running a command that contains the word `git` and `--no-verify` in it
